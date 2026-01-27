@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package ifpb.grpc;
+
+option java_multiple_files = true;
+option java_package = "ifpb.grpc";
+option java_outer_classname = "SystemProto";
+
+message MessageRequest {
+  string id = 1;
+  string text = 2;
+}
+
+message MessageResultResponse {
+  string id = 1;
+  string hash = 2;
+}
+
+message MessageIdRequest {
+  string id = 1;
+}
+
+message Empty {}
+
+service ServerService {
+  rpc print(MessageRequest) returns (MessageResultResponse);
+}
+
+service SenderService {
+  rpc sendMessage(MessageRequest) returns (Empty);
+  rpc getMessage(MessageIdRequest) returns (MessageResultResponse);
+  
+  // NEW: Push Notification
+  rpc deliverResult(MessageResultResponse) returns (Empty);
+}
+
+service ReceiverService {
+  rpc delivery(MessageRequest) returns (Empty);
+  rpc getResult(MessageIdRequest) returns (MessageResultResponse);
+}

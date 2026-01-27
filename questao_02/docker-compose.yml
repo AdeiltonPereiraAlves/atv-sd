@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    environment:
+      - SERVER_PORT=10992
+    ports:
+      - "10992:10992"
+    networks:
+      - sd-network-q2
+
+  receiver:
+    build:
+      context: .
+      dockerfile: receiver/Dockerfile
+    environment:
+      - RECEIVER_PORT=10991
+      - SERVER_HOST=server
+      - SERVER_PORT=10992
+    ports:
+      - "10991:10991"
+    depends_on:
+      - server
+    networks:
+      - sd-network-q2
+
+  sender:
+    build:
+      context: .
+      dockerfile: sender/Dockerfile
+    environment:
+      - SENDER_PORT=10990
+      - RECEIVER_HOST=receiver
+      - RECEIVER_PORT=10991
+    ports:
+      - "10990:10990"
+    depends_on:
+      - receiver
+    networks:
+      - sd-network-q2
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    environment:
+      - SENDER_HOST=sender
+      - SENDER_PORT=10990
+    depends_on:
+      - sender
+    networks:
+      - sd-network-q2
+
+networks:
+  sd-network-q2:
+    driver: bridge
